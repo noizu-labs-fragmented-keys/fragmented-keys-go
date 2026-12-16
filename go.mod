@@ -2,7 +2,10 @@ module github.com/noizu-labs-fragmented-keys/fragmented-keys-go
 
 go 1.25.0
 
-require github.com/redis/go-redis/v9 v9.22.0
+require (
+	github.com/noizu-labs/api-core/go v0.3.1
+	github.com/redis/go-redis/v9 v9.22.0
+)
 
 require (
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
