@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/noizu-labs/fragmented-keys-go/pyfloat"
+	"github.com/noizu-labs-fragmented-keys/fragmented-keys-go/pyfloat"
 )
 
 // IncrementDelta is added to a tag's version on Increment.

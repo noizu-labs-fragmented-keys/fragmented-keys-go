@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/noizu-labs/fragmented-keys-go/fragkeys"
+	"github.com/noizu-labs-fragmented-keys/fragmented-keys-go/fragkeys"
 	"github.com/redis/go-redis/v9"
 )
 

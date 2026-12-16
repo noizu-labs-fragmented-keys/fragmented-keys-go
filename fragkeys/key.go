@@ -6,7 +6,7 @@ import (
 	"encoding/hex"
 	"strings"
 
-	"github.com/noizu-labs/fragmented-keys-go/pyfloat"
+	"github.com/noizu-labs-fragmented-keys/fragmented-keys-go/pyfloat"
 )
 
 // Key is a composite cache key: a base name plus an ordered list of tags.
