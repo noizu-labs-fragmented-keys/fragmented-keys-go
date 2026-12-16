@@ -31,15 +31,15 @@ That is verified, not asserted:
 ## Install
 
 ```bash
-go get github.com/noizu-labs/fragmented-keys-go
+go get github.com/noizu-labs-fragmented-keys/fragmented-keys-go@v0.1.0
 ```
 
 ## Use
 
 ```go
 import (
-    "github.com/noizu-labs/fragmented-keys-go/djangoredis"
-    "github.com/noizu-labs/fragmented-keys-go/fragkeys"
+    "github.com/noizu-labs-fragmented-keys/fragmented-keys-go/djangoredis"
+    "github.com/noizu-labs-fragmented-keys/fragmented-keys-go/fragkeys"
     "github.com/redis/go-redis/v9"
 )
 

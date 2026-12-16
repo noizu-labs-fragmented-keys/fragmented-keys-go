@@ -32,7 +32,7 @@ import (
 	"io"
 	"strconv"
 
-	"github.com/noizu-labs/fragmented-keys-go/pypickle"
+	"github.com/noizu-labs-fragmented-keys/fragmented-keys-go/pypickle"
 )
 
 const (

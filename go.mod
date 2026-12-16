@@ -1,4 +1,4 @@
-module github.com/noizu-labs/fragmented-keys-go
+module github.com/noizu-labs-fragmented-keys/fragmented-keys-go
 
 go 1.25.0
 
