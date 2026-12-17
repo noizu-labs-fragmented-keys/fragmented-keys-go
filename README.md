@@ -89,8 +89,48 @@ cacheKey, _ := key.String(ctx)
 | `djangoredis` | `CacheHandler` speaking django-redis's key naming and value encoding |
 | `pypickle` | The JSON-shaped subset of Python pickle (protocols 0–5 in, 4 out) |
 | `pyfloat` | CPython-exact `repr(float)`, because the version spelling is hashed |
+| `fk2` | Profile FK/2 of FK-SPEC 2.0: int64 versions, atomic storage, canonical keys, sidecar metadata |
+| `fk2redis` | Redis `fk2.Handler` (atomic `SET NX PX`, Lua `INCR`+TTL) |
+| `cmd/fk-shim` | Conformance shim that lets the language-neutral FK TCK drive this library |
 
 `fragkeys` has no dependencies. `djangoredis` pulls in `go-redis/v9`.
+
+## FK/2 (FK-SPEC 2.0)
+
+FK/1 (everything above) stays the default and is unchanged: `fragkeys` keeps
+float versions and the v0.1.0 API. **FK/2 is selected explicitly by importing
+`fk2`** (a separate package, because FK/2 versions are int64 and need atomic
+handler operations that `fragkeys.CacheHandler` cannot express without breaking
+its implementers). The two profiles never share digests: an FK/2 composite string
+starts with `fk2:`. Do not run both against one keyspace except briefly during a
+rolling cutover (spec section 19).
+
+```go
+fk2.Default.SetDefaultHandler(fk2redis.New(redisClient, "main")) // or fk2.NewMemoryHandler("main")
+fk2.Default.SetPrefix("GNP") // read once per tag; epoch and prefix of the implicit epoch tag are read at resolution
+
+user, _ := fk2.NewStandardTag("user", "42")
+key := fk2.NewKey("profile", user).WithGroup("v1")
+digest, err := key.Digest(ctx)            // 32 lowercase hex chars
+res, _ := key.Resolve(ctx)                // res.Composite, res.Vtags(), res.SurrogateKeys()
+
+v, err := user.Increment(ctx)                                 // atomic; policy TTL
+v, err = user.Increment(ctx, fk2.OverrideTTL(fk2.TTLSeconds(60))) // per-write TTL override
+v, err = user.Reset(ctx, fk2.OverrideTTL(fk2.NoTTL))              // never lowers a version
+
+// Version-key TTL policy (spec 13.8): 21-day default, per-kind table (kind = raw tag name).
+fk2.Default.SetKindTTLs(map[string]fk2.TTL{"zebra": fk2.NoTTL, "user.mustache": fk2.TTLSeconds(1440 * 60)})
+```
+
+Handlers implement `fk2.Handler` (`Get`, `Set`, `GetMulti`, `SetNX`, `Incr(ttl)`,
+`SetMulti`); `fk2.MemoryHandler` takes an injectable clock (`fk2.WithClock`).
+Sidecar metadata: `fk2.Put` / `fk2.Get`. Errors carry spec codes: test with
+`errors.Is(err, fk2.ErrConflict)` etc.
+
+**Conformance.** `scripts/tck.sh` builds the TCK runner and `cmd/fk-shim` and runs
+the cases (`FK_SPEC_DIR` = the fragmented-keys checkout, optional `FK_REDIS_ADDR`
+for the Redis cases). The shim declares `fk2` core/storage/metadata and `fk1` core.
+FK/1 version text is replayed verbatim through `fragkeys.NewTextTag`.
 
 ## Interoperating with Django — read this before wiring it up
 
