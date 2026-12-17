@@ -7,7 +7,7 @@
 // Usage: fk-shim [--redis host:port]
 //
 // store.use {"kind":"redis"} dials the given addr (or --redis when addr is
-// omitted) and FLUSHES the chosen db.
+// omitted) and FLUSHES the chosen db unless "flush" is false.
 package main
 
 import (
@@ -506,7 +506,19 @@ func (s *server) storeUse(p params) error {
 			db = int(p.integer("db"))
 		}
 		client := redis.NewClient(&redis.Options{Addr: addr, DB: db})
-		if err := client.FlushDB(ctx).Err(); err != nil {
+		flush := true
+		if p.has("flush") {
+			f, ok := p["flush"].(bool)
+			if !ok {
+				return &fk2.Error{Code: fk2.CodeBadRequest, Message: "flush must be a boolean"}
+			}
+			flush = f
+		}
+		if flush {
+			if err := client.FlushDB(ctx).Err(); err != nil {
+				return &fk2.Error{Code: fk2.CodeBackendUnavailable, Err: err}
+			}
+		} else if err := client.Ping(ctx).Err(); err != nil {
 			return &fk2.Error{Code: fk2.CodeBackendUnavailable, Err: err}
 		}
 		h = fk2redis.New(client, name)

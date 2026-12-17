@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-18
+- `cmd/fk-shim`: `store.use` honours the optional `flush` flag (default true) so two shims can share one Redis db; verified Go and Python interoperate via `fk-tck interop`.
 - `fk2`, `fk2redis`, `cmd/fk-shim`: FK-SPEC 2.0 profile FK/2 (int64 seeded versions, atomic `SetNX`/`Incr` handlers with memory and Redis implementations, canonical sort/dedupe, percent-encoding, `fk2:` marker, implicit epoch tag, 21-day version TTL policy with per-kind table and `OverrideTTL` on `Increment`/`Reset`, vtags, sidecar metadata) plus the TCK conformance shim and `scripts/tck.sh`; `fragkeys.NewTextTag` replays FK/1 version text verbatim. FK/1 behaviour and the v0.1.0 API are unchanged; FK/2 is opt-in by importing `fk2`.
 
 ## 2026-12-17
