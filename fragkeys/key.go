@@ -61,6 +61,17 @@ func (k *Key) Raw(ctx context.Context) (string, error) {
 
 	for _, t := range k.tags {
 		name := t.Name()
+		if vt, ok := t.(VersionTexter); ok {
+			text, err := vt.VersionText(ctx)
+			if err != nil {
+				return "", err
+			}
+			b.WriteString(":t")
+			b.WriteString(name)
+			b.WriteString(":v")
+			b.WriteString(text)
+			continue
+		}
 		v, ok := versions[name]
 		if !ok {
 			// Not returned by the bulk fetch — either a constant tag, or a
